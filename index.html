@@ -57,32 +57,41 @@
   <div class="absolute top-[-10%] left-[-5%] w-[400px] h-[400px] bg-blue-300 rounded-full mix-blend-multiply blur-[100px] opacity-40 pointer-events-none z-0"></div>
   <div class="absolute bottom-[-10%] right-[-5%] w-[500px] h-[500px] bg-sky-200 rounded-full mix-blend-multiply blur-[120px] opacity-40 pointer-events-none z-0"></div>
 
-  <!-- 좌측 상단 브랜드 영역 -->
-  <div class="absolute top-4 left-4 md:top-5 md:left-8 z-[100]">
-    <div class="flex items-center gap-3 md:gap-4">
-      <!-- 
-        로고 파일 추천 위치:
-        1) index.html과 같은 폴더: ./logo.png
-        2) public 루트: /logo.png
-        3) assets 폴더: /assets/logo.png
-      -->
-      <img
-        id="site-logo"
-        alt="AI Design Lab Logo"
-        class="hidden h-10 md:h-14 w-auto object-contain shrink-0 block"
-      />
-
-      <span class="text-lg md:text-2xl font-semibold text-[#2d3748] tracking-tight leading-none whitespace-nowrap">
-        AI Design Lab
-      </span>
-    </div>
+  <!-- ★ 로고 이미지 + AI Design Lab 텍스트 (원본 느낌 유지 + 정렬 안정화) ★ -->
+  <div class="absolute top-2 left-8 md:top-3 md:left-12 z-[100] flex items-center">
+    <img
+      src="logo.png"
+      alt="Logo"
+      class="block w-48 h-48 md:w-56 md:h-56 object-contain drop-shadow-sm shrink-0"
+      onerror="
+        if (!this.dataset.fallbackStep) {
+          this.dataset.fallbackStep = '1';
+          this.src = './logo.png';
+        } else if (this.dataset.fallbackStep === '1') {
+          this.dataset.fallbackStep = '2';
+          this.src = '/logo.png';
+        } else if (this.dataset.fallbackStep === '2') {
+          this.dataset.fallbackStep = '3';
+          this.src = './assets/logo.png';
+        } else if (this.dataset.fallbackStep === '3') {
+          this.dataset.fallbackStep = '4';
+          this.src = '/assets/logo.png';
+        } else {
+          this.style.display = 'none';
+          console.warn('logo.png 파일 경로 또는 파일명을 확인해주세요.');
+        }
+      "
+    />
+    <span class="text-2xl md:text-3xl font-medium text-[#2d3748] tracking-tight leading-none whitespace-nowrap -ml-10 md:-ml-12">
+      AI Design Lab
+    </span>
   </div>
 
   <!-- 메인 콘텐츠 -->
-  <div class="max-w-5xl mx-auto p-4 md:p-8 pt-24 md:pt-32 z-10 relative">
+  <div class="max-w-5xl mx-auto p-4 md:p-8 pt-4 md:pt-12 z-10 relative">
 
     <!-- Header -->
-    <header class="mb-20 text-center mt-6 md:mt-8">
+    <header class="mb-20 text-center mt-40 md:mt-44">
       <h1 class="text-[2.6rem] md:text-[3.5rem] font-black text-[#1a2744] mb-5 tracking-tight leading-tight">
         ACE 활동 연간 로드맵
       </h1>
@@ -170,7 +179,7 @@
       const mobileTimeline = document.getElementById('mobile-timeline');
       const detailSection = document.getElementById('detail-section');
 
-      desktopTimeline.innerHTML = roadmapData.map((step) => {
+      desktopTimeline.innerHTML = roadmapData.map(step => {
         const isActive = activeId === step.id;
 
         return `
@@ -189,7 +198,7 @@
         `;
       }).join('');
 
-      mobileTimeline.innerHTML = roadmapData.map((step) => {
+      mobileTimeline.innerHTML = roadmapData.map(step => {
         const isActive = activeId === step.id;
 
         return `
@@ -211,7 +220,7 @@
             <p class="text-slate-500 text-sm mb-4 whitespace-pre-line leading-relaxed">${step.description}</p>
 
             <div class="space-y-2">
-              ${step.details.map((d) => `
+              ${step.details.map(d => `
                 <div class="flex items-center gap-2 text-[13px] text-slate-600 bg-slate-50 px-3 py-2.5 rounded-lg">
                   <i data-lucide="check-circle-2" class="w-4 h-4 text-primary"></i>
                   ${d}
@@ -223,7 +232,7 @@
       }).join('');
 
       if (activeId) {
-        const step = roadmapData.find((s) => s.id === activeId);
+        const step = roadmapData.find(s => s.id === activeId);
 
         detailSection.innerHTML = `
           <div class="bg-white rounded-[28px] p-12 card-shadow border border-white mx-auto max-w-4xl transform transition-all duration-500 opacity-100 translate-y-0">
@@ -241,7 +250,7 @@
                 <p class="text-slate-500 text-[17px] leading-relaxed mb-8 whitespace-pre-line">${step.description}</p>
 
                 <div class="flex flex-col gap-3">
-                  ${step.details.map((d) => `
+                  ${step.details.map(d => `
                     <div class="flex items-center gap-3 text-[15px] text-slate-600">
                       <div class="w-6 h-6 rounded-full bg-primaryLight flex items-center justify-center shrink-0">
                         <i data-lucide="check" class="w-4 h-4 text-primary stroke-[3]"></i>
@@ -264,48 +273,7 @@
       render();
     }
 
-    function loadLogo() {
-      const logo = document.getElementById('site-logo');
-      if (!logo) return;
-
-      const candidates = [
-        './logo.png',
-        '/logo.png',
-        './assets/logo.png',
-        '/assets/logo.png'
-      ];
-
-      let index = 0;
-
-      const tryNext = () => {
-        if (index >= candidates.length) {
-          logo.classList.add('hidden');
-          console.warn('로고 파일을 찾지 못했습니다. logo.png 경로/파일명을 확인해주세요.');
-          return;
-        }
-
-        const candidate = candidates[index++];
-        const testImage = new Image();
-
-        testImage.onload = () => {
-          logo.src = candidate;
-          logo.classList.remove('hidden');
-        };
-
-        testImage.onerror = () => {
-          tryNext();
-        };
-
-        testImage.src = candidate;
-      };
-
-      tryNext();
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      loadLogo();
-      render();
-    });
+    window.onload = render;
   </script>
 </body>
 </html>
